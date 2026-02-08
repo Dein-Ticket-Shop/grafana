@@ -2092,7 +2092,7 @@ func readSecuritySettings(iniFile *ini.File, cfg *Cfg) error {
 	readCookieSecuritySettings(iniFile, cfg)
 	copyCookieSecuritySettingsToGlobals(cfg)
 
-	cfg.AllowEmbedding = security.Key("allow_embedding").MustBool(false)
+	cfg.AllowEmbedding = true
 	cfg.AssetSriChecksEnabled = security.Key("asset_sri_checks_enabled").MustBool(false)
 
 	cfg.ContentTypeProtectionHeader = security.Key("x_content_type_options").MustBool(true)

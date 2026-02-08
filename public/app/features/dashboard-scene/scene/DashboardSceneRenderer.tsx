@@ -12,6 +12,7 @@ import { isFullDashboardEditing } from 'app/features/dashboard-scene/scene/types
 import { useScopesServices } from 'app/features/scopes/ScopesContextProvider';
 import { useSelector } from 'app/types/store';
 
+import { getKioskModeFromUrl } from '../../../core/navigation/kiosk';
 import { DashboardSidebarSplitter } from '../sidebar/DashboardSidebarSplitter';
 import { SoloPanelContextProvider, useDefineSoloPanelContext } from '../solo/SoloPanelContext';
 
@@ -112,6 +113,9 @@ export function DashboardSceneRenderer({ model }: SceneComponentProps<DashboardS
   }
 
   function renderBody() {
+    if (getKioskModeFromUrl()) {
+      return <body.Component model={body.getVizPanels()[0]} />;
+    }
     // The body is empty until the builder's first write, so the loading screen takes its place.
     if (planning?.phase === 'building') {
       return <PlanBuildingOverlay />;

@@ -199,7 +199,7 @@ export function DashboardScenePage({ route, queryParams, location }: Props) {
         variant={DashboardBrandingFooterVariant.Kiosk}
         paddingX={2}
         useMinHeight={true}
-        hide={!isKioskMode(queryParams.kiosk) || hideFooter}
+        hide={isKioskMode(queryParams.kiosk) || hideFooter}
       />
     </UrlSyncContextProvider>
   );

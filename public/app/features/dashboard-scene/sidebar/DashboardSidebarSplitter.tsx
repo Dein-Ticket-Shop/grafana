@@ -21,6 +21,7 @@ import { getDashboardSrv } from 'app/features/dashboard/services/DashboardSrv';
 import { playlistSrv } from 'app/features/playlist/PlaylistSrv';
 import { KioskMode } from 'app/types/dashboard';
 
+import { getKioskModeFromUrl } from '../../../core/navigation/kiosk';
 import { DashboardControlsChrome } from '../scene/DashboardControlsChrome';
 import { type DashboardScene } from '../scene/DashboardScene';
 import { NavToolbarActions } from '../scene/NavToolbarActions';
@@ -291,7 +292,7 @@ function getStyles(theme: GrafanaTheme2) {
     }),
     bodyWrapperKiosk: css({
       flex: 1,
-      padding: theme.spacing(0, 2, 2, 2),
+      padding: theme.spacing(0),
     }),
     scrollContainer: css({
       display: 'flex',
@@ -319,7 +320,7 @@ function getStyles(theme: GrafanaTheme2) {
       gap: theme.spacing(1),
       boxSizing: 'border-box',
       flexDirection: 'column',
-      padding: theme.spacing(0, 2, 2, 2),
+      padding: getKioskModeFromUrl() ? theme.spacing(0) : theme.spacing(0, 2, 2, 2),
     }),
     bodyEditing: css({
       position: 'absolute',

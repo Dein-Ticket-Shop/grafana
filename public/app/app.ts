@@ -225,7 +225,7 @@ export class GrafanaApp {
         registry.warnUnregistered();
       }
 
-      setLocale(contextSrv.user.language);
+      setLocale('de');
       setWeekStart(contextSrv.user.weekStart);
       setPanelRenderer(PanelRenderer);
       setPluginPage(PluginPage);

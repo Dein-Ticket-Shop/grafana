@@ -23,6 +23,7 @@ import {
 } from '@grafana/scenes';
 import { Box, Button, ButtonGroup, useStyles2 } from '@grafana/ui';
 import { useGrafana } from 'app/core/context/GrafanaContext';
+import { getKioskModeFromUrl } from 'app/core/navigation/kiosk';
 import { contextSrv } from 'app/core/services/context_srv';
 import { isDashboardNewLayoutsEnabled } from 'app/features/dashboard/api/utils';
 import { playlistSrv } from 'app/features/playlist/PlaylistSrv';
@@ -218,6 +219,10 @@ function DashboardControlsRenderer({ model }: SceneComponentProps<DashboardContr
   const { chrome } = useGrafana();
   const { kioskMode } = chrome.useState();
   const dashboardNewLayoutsEnabled = isDashboardNewLayoutsEnabled();
+
+  if (getKioskModeFromUrl()) {
+    return <></>;
+  }
 
   if (!model.hasControls()) {
     // The controls row hosts the dashboard action buttons (with new layouts) and the panel edit

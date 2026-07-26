@@ -9,7 +9,6 @@ import { Box } from '@grafana/ui';
 import { Page } from 'app/core/components/Page/Page';
 import PageLoader from 'app/core/components/PageLoader/PageLoader';
 import { type GrafanaRouteComponentProps } from 'app/core/navigation/types';
-import { isKioskMode } from 'app/core/utils/url';
 import {
   DashboardBrandingFooter,
   DashboardBrandingFooterVariant,
@@ -39,7 +38,6 @@ import { preserveDashboardSceneStateInLocalStorage } from '../utils/dashboardSes
 import { useScenesFlickeringFix } from '../utils/utils';
 
 import { getDashboardScenePageStateManager } from './DashboardScenePageStateManager';
-import { shouldHideDashboardKioskFooter } from './utils';
 
 // Loaded on demand so the dashboard-library UI stays out of the dashboard page chunk.
 const LazyTemplateDashboardModal = lazy(() =>
@@ -173,8 +171,6 @@ export function DashboardScenePage({ route, queryParams, location }: Props) {
     return null;
   }
 
-  const hideFooter = shouldHideDashboardKioskFooter(queryParams.hideLogo);
-
   return (
     <UrlSyncContextProvider scene={dashboard} updateUrlOnInit={true} createBrowserHistorySteps={true}>
       <DashboardPreviewBanner
@@ -199,7 +195,7 @@ export function DashboardScenePage({ route, queryParams, location }: Props) {
         variant={DashboardBrandingFooterVariant.Kiosk}
         paddingX={2}
         useMinHeight={true}
-        hide={isKioskMode(queryParams.kiosk) || hideFooter}
+        hide={true}
       />
     </UrlSyncContextProvider>
   );

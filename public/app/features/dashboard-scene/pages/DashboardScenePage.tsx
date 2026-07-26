@@ -38,7 +38,6 @@ import { preserveDashboardSceneStateInLocalStorage } from '../utils/dashboardSes
 import { useScenesFlickeringFix } from '../utils/utils';
 
 import { getDashboardScenePageStateManager } from './DashboardScenePageStateManager';
-import { shouldHideDashboardKioskFooter } from './utils';
 
 // Loaded on demand so the dashboard-library UI stays out of the dashboard page chunk.
 const LazyTemplateDashboardModal = lazy(() =>
@@ -172,10 +171,6 @@ export function DashboardScenePage({ route, queryParams, location }: Props) {
     return null;
   }
 
-  // `locationSearchToObject()` parses `?kiosk` as `true` (boolean param). Some clients can emit `?kiosk=`, which parses as ''.
-  const isKioskMode = queryParams.kiosk === '1' || queryParams.kiosk === true || queryParams.kiosk === '';
-  const hideFooter = shouldHideDashboardKioskFooter(queryParams.hideLogo);
-
   return (
     <UrlSyncContextProvider scene={dashboard} updateUrlOnInit={true} createBrowserHistorySteps={true}>
       <DashboardPreviewBanner
@@ -200,7 +195,7 @@ export function DashboardScenePage({ route, queryParams, location }: Props) {
         variant={DashboardBrandingFooterVariant.Kiosk}
         paddingX={2}
         useMinHeight={true}
-        hide={isKioskMode || hideFooter}
+        hide={true}
       />
     </UrlSyncContextProvider>
   );

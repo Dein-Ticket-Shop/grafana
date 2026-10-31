@@ -55,6 +55,16 @@ conflict-prone — see notes below on what changed between our old base and v13.
    Builds the OSS Docker image (`make build-docker-full`), tags it with the current
    Grafana version, and pushes it to our Scaleway container registry. Standalone new
    file, essentially never conflicts.
+   Since v13.3.0 it also finishes the image the way upstream's release build does:
+   most core datasources (postgres, loki, prometheus, ...) now run as separate
+   processes from catalog builds in `data/plugins-bundled`, which `build-docker-full`
+   leaves empty. The script downloads them (`make data/plugins-bundled OS=linux
+   ARCH=amd64`) and removes the in-tree frontends of every datasource that is no longer
+   registered in-process (`pkg/services/pluginsintegration/coreplugin/coreplugins.go`),
+   because those load first and fail with `fork/exec .../gpx_*: no such file`. Check
+   after every sync: `ls /usr/share/grafana/public/app/plugins/datasource` in our image
+   should match upstream's `grafana/grafana:<tag>`, and the logs should have no
+   `Could not start plugin backend`.
 
 2. **`feat: branding`** — cosmetic-only:
    - `public/app/core/components/Branding/Branding.tsx`: `AppTitle` /

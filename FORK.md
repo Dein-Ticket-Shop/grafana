@@ -13,13 +13,13 @@ again. `CLAUDE.md` pulls in both this file and upstream's own `AGENTS.md`.
 
 ## Branch model
 
-- **`main`** tracks the latest stable upstream release **tag** (currently `v13.1.1`,
-  released 2026-07-20) — not `upstream/main`. It never carries any of our commits;
+- **`main`** tracks the latest stable upstream release **tag** (currently `v13.3.0`,
+  released 2026-10-27) — not `upstream/main`. It never carries any of our commits;
   always force-pull it to whatever the new latest release tag is.
 - **`feat/superkiosk-and-branding-<n>`** carries our patch set as a small, ordered
   stack of commits on top of `main`. The `<n>` increments each time the stack is
-  rebuilt on a new base (current: `feat/superkiosk-and-branding-3`, built on
-  `v13.1.1`).
+  rebuilt on a new base (current: `feat/superkiosk-and-branding-4`, built on
+  `v13.3.0`).
 
 ### Why a release tag, not `main`
 
@@ -44,7 +44,7 @@ ones.
 So the policy is: **treat our changes as a small patch stack, always cherry-picked
 onto a freshly force-pulled `main`.** Never merge upstream into the working branch.
 
-## The patch stack (as of 2026-07-26, rebuilt on v13.1.1)
+## The patch stack (as of 2026-10-31, rebuilt on v13.3.0)
 
 In order, oldest first. When rebasing onto a new release tag, expect conflicts
 roughly in this order of likelihood (locale/branding are tiny and rarely conflict;
@@ -60,8 +60,14 @@ conflict-prone — see notes below on what changed between our old base and v13.
    - `public/app/core/components/Branding/Branding.tsx`: `AppTitle` /
      `LoginTitle` → "Dein-Ticket.Shop Grafana".
    - `public/img/grafana_icon.svg`: replaced with our icon.
-   - `BouncingLoader.tsx`: minor tweak to match.
-   Low conflict risk unless upstream restructures the `Branding` class.
+   - Page loader: logo size 400x120 instead of 60x60. Since v13.3.0 the loader lives in
+     `packages/grafana-ui/src/components/PageLoader/BouncingLogo.tsx` and imports its
+     **own copy** of `grafana_icon.svg` from that directory, so the patch replaces both
+     `public/img/grafana_icon.svg` and `PageLoader/grafana_icon.svg`. Keep the two
+     identical; if upstream adds another copy, the loader silently shows the Grafana logo.
+   Low conflict risk unless upstream restructures the `Branding` class or moves the
+   loader again (v13.3.0 moved `public/app/core/components/BouncingLoader/BouncingLoader.tsx`
+   to `BouncingLogo.tsx` above; resolved by porting the size change onto its `img` style).
 
 3. **`fix(locale): change to de`** — `public/app/app.ts`: hardcode `setLocale('de')`.
    Upstream had changed the call site from `setLocale(config.regionalFormat)` to
@@ -95,12 +101,20 @@ conflict-prone — see notes below on what changed between our old base and v13.
        instead of re-deriving from the URL, to lean on upstream's now-canonical
        source of truth and shrink our diff — not done yet, flagged as a follow-up.
    - New files `PanelInfoButton.tsx`, `PanelZoomOutButton.tsx` under `PanelChrome/`.
-   - `DashboardEditPaneSplitter.tsx`, `DashboardScenePage.tsx`, `DashboardControls.tsx`,
+   - `DashboardSidebarSplitter.tsx` (was `edit-pane/DashboardEditPaneSplitter.tsx` before
+     v13.3.0), `DashboardScenePage.tsx`, `DashboardControls.tsx`,
      `DashboardSceneRenderer.tsx`, `keyboardShortcuts.ts` — wiring for the above.
    Highest conflict risk of the stack — dashboard-scene internals change often
    upstream. On the v13.1.1 rebase this needed three manual conflict resolutions
    (import-block merges in `DashboardEditPaneSplitter.tsx` and `DashboardControls.tsx`,
    plus re-adding the modify/delete-conflicted `kiosk.ts`) but no logic rewrites.
+   On the v13.3.0 rebase: `pkg/setting/setting.go` (cookie settings moved into
+   `readCookieSecuritySettings`, re-applied `cfg.AllowEmbedding = true` next to the new
+   `AssetSriChecksEnabled` line), `DashboardSceneRenderer.tsx` (kept upstream's
+   `PlanBuildingOverlay` branch, our kiosk single-panel branch goes first in `renderBody`),
+   and the splitter rename above (both kiosk paddings ported onto the new styles).
+   The test commit conflicted in `setting_test.go` (both sides append at the end) and
+   `DashboardScenePage.test.tsx` (upstream added editor-loading tests before our footer block).
 
 5. **`fix(kiosk): always hide the Powered by Grafana footer`** — found while
    rebasing onto v13.1.1: the original kiosk patch's footer change,
@@ -167,20 +181,14 @@ builds become worthwhile again.
 `build-tag-upload.sh` builds the image locally (`make build-docker-full`) and
 pushes it to `rg.fr-par.scw.cloud/dein-ticket-shop/grafana-oss:<version>`, where
 `<version>` is read from `package.json` (so it always matches the release tag `main`
-is on). **Before pushing a new version, back up whatever is currently live** so a
-bad build can be rolled back without rebuilding:
+is on). Every build gets its own version tag and old tags stay in the registry, so rollback
+is setting the previous tag in `infrastructure/10_statistics/grafana-values.yaml`
+again. Never overwrite a tag that is or was deployed. The image is built for
+`linux/amd64` (the Makefile's `PLATFORM`), which is emulated on Apple Silicon and slow.
 
-```bash
-# Copies the current :dev tag to :old without a full pull/push (registry-side copy).
-docker buildx imagetools create \
-  --tag rg.fr-par.scw.cloud/dein-ticket-shop/grafana-oss:old \
-  rg.fr-par.scw.cloud/dein-ticket-shop/grafana-oss:dev
-```
-
-Replace `:dev` above with whatever tag is actually deployed if that's changed since
-the last release note update. To roll back, repoint the running deployment at
-`grafana-oss:old` (or redo the `imagetools create` copy in the other direction if
-the deployment always pulls a fixed tag like `:latest`).
+Deployed so far: `13.1.1` (2026-07-26), `13.1.1-1` (2026-10-29, Alpine package refresh
+on top of 13.1.1, built from a since-deleted overlay in the infrastructure repo),
+`13.3.0` (2026-10-31).
 
 ## Sync procedure
 

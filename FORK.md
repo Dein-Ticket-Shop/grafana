@@ -181,6 +181,9 @@ that touch those files) does not re-enable them. New workflow files upstream add
 a future release *will* start out enabled by default though, so re-check this after
 every sync (see "Next steps").
 
+On the v13.3.0 sync (2026-10-31) moving `main` registered 13 new upstream workflows as
+active; all disabled the same way, none had run.
+
 Currently we're also not running `build.yml` via GitHub Actions at all — builds are
 done locally with `build-tag-upload.sh` and pushed straight to the Scaleway
 registry (see "Release process" below). Revisit enabling `build.yml` if CI-based

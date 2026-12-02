@@ -151,6 +151,13 @@ conflict-prone — see notes below on what changed between our old base and v13.
    **`test(kiosk): update footer visibility tests for always-hidden behavior`** —
    see "Testing" below.
 
+8. **`fix(kiosk): Esc does not leave kiosk mode`** — `public/app/core/services/keybindingSrv.ts`:
+   upstream's Esc handler (`exit()`) ends with `chromeService.exitKioskMode()`, which drops
+   `?kiosk` from the URL and shows the whole dashboard. Our kiosk views are wallboards and
+   embeds, so viewers must not get out of them; the handler now returns in kiosk mode instead.
+   Esc still closes the inspector, panel edit, settings and `viewPanel` first. One-line,
+   low conflict risk; if upstream moves kiosk exit elsewhere, the guard test catches it.
+
 ## CI workflow policy
 
 Decision: **leave upstream's `.github/workflows/*.yml` files untouched**, and
@@ -194,7 +201,8 @@ builds become worthwhile again.
 `build-tag-upload.sh` builds the image locally (`make build-docker-full`) and
 pushes it to `rg.fr-par.scw.cloud/dein-ticket-shop/grafana-oss:<version>`, where
 `<version>` is read from `package.json` (so it always matches the release tag `main`
-is on). Every build gets its own version tag and old tags stay in the registry, so rollback
+is on), plus `-<n>` with `IMAGE_REVISION=<n>` for a rebuild of the same release. Every
+build gets its own version tag and old tags stay in the registry, so rollback
 is setting the previous tag in `infrastructure/10_statistics/grafana-values.yaml`
 again. Never overwrite a tag that is or was deployed. The image is built for
 `linux/amd64` (the Makefile's `PLATFORM`), which is emulated on Apple Silicon and slow.
@@ -202,7 +210,7 @@ again. Never overwrite a tag that is or was deployed. The image is built for
 Deployed so far: `13.1.1` (2026-07-26), `13.1.1-1` (2026-10-29, Alpine package refresh
 on top of 13.1.1, built from a since-deleted overlay in the infrastructure repo),
 `13.3.0` (2026-10-31), `13.3.2` (2026-11-27, security release; the stack cherry-picked onto
-v13.3.2 without a single conflict).
+v13.3.2 without a single conflict), `13.3.2-1` (2026-12-02, Esc no longer leaves kiosk mode).
 
 ## Sync procedure
 
@@ -280,6 +288,9 @@ production:
   reasoning as PanelChrome above): asserts `window.kioskZoomOut` is exposed by
   `setupKeyboardShortcuts` and drives the same `dashboardSceneGraph.getTimePicker(...).onZoom()`
   path as the built-in zoom-out shortcuts.
+- **Esc in kiosk** — `public/app/core/services/keybindingSrv.kiosk.test.ts` (new file):
+  dispatches a real Esc keydown with `?kiosk=1` and asserts kiosk mode and the URL param
+  stay, while Esc still closes `?inspect`.
 - **Footer visibility** — `public/app/features/dashboard-scene/pages/DashboardScenePage.test.tsx`
   (upstream's own file, edited in place rather than a new file — see rationale
   below): asserts the "Powered by Grafana" footer never renders, in kiosk mode or
@@ -305,7 +316,8 @@ yarn jest public/app/core/components/Branding/Branding.test.ts public/app/core/n
   packages/grafana-ui/src/components/PanelChrome/PanelInfoButton.test.tsx \
   packages/grafana-ui/src/components/PanelChrome/PanelChrome.kiosk.test.tsx \
   public/app/features/dashboard-scene/scene/keyboardShortcuts.kiosk.test.ts \
-  public/app/features/dashboard-scene/pages/DashboardScenePage.test.tsx
+  public/app/features/dashboard-scene/pages/DashboardScenePage.test.tsx \
+  public/app/core/services/keybindingSrv.kiosk.test.ts
 go test ./pkg/setting/... -run TestAllowEmbeddingAlwaysEnabled -v
 ```
 

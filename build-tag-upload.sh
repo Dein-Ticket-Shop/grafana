@@ -5,7 +5,9 @@ set -e
 # TAG_SUFFIX/build-docker-full in the Makefile) - it does not read VERSION.
 SRC_IMG_NAME="grafana-oss:dev"
 VERSION="$(node -p "require('./package.json').version")"
-DEST_IMG_NAME="grafana-oss:$VERSION"
+# IMAGE_REVISION=<n> tags a rebuild of the same Grafana release as <version>-<n> (fork-only
+# fixes, base image refreshes). Never reuse a tag that is or was deployed.
+DEST_IMG_NAME="grafana-oss:$VERSION${IMAGE_REVISION:+-$IMAGE_REVISION}"
 
 echo "🕓 Building Docker image..."
 make build-docker-full

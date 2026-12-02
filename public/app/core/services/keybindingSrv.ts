@@ -157,9 +157,12 @@ export class KeybindingSrv {
       return;
     }
 
+    // Dein-Ticket-Shop fork: Esc no longer leaves kiosk mode (upstream calls
+    // chromeService.exitKioskMode() here). Kiosk views are wallboards and embeds that viewers
+    // must not break out of; leaving kiosk takes removing ?kiosk from the URL.
     const { kioskMode } = this.chromeService.state.getValue();
     if (kioskMode) {
-      this.chromeService.exitKioskMode();
+      return;
     }
   }
 

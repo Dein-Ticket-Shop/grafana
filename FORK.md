@@ -13,13 +13,13 @@ again. `CLAUDE.md` pulls in both this file and upstream's own `AGENTS.md`.
 
 ## Branch model
 
-- **`main`** tracks the latest stable upstream release **tag** (currently `v13.3.2`,
-  released 2026-11-24) — not `upstream/main`. It never carries any of our commits;
+- **`main`** tracks the latest stable upstream release **tag** (currently `v13.3.3`,
+  released 2026-12-08) — not `upstream/main`. It never carries any of our commits;
   always force-pull it to whatever the new latest release tag is.
 - **`feat/superkiosk-and-branding-<n>`** carries our patch set as a small, ordered
   stack of commits on top of `main`. The `<n>` increments each time the stack is
-  rebuilt on a new base (current: `feat/superkiosk-and-branding-5`, built on
-  `v13.3.2`).
+  rebuilt on a new base (current: `feat/superkiosk-and-branding-6`, built on
+  `v13.3.3`).
 
 ### Why a release tag, not `main`
 
@@ -210,7 +210,9 @@ again. Never overwrite a tag that is or was deployed. The image is built for
 Deployed so far: `13.1.1` (2026-07-26), `13.1.1-1` (2026-10-29, Alpine package refresh
 on top of 13.1.1, built from a since-deleted overlay in the infrastructure repo),
 `13.3.0` (2026-10-31), `13.3.2` (2026-11-27, security release; the stack cherry-picked onto
-v13.3.2 without a single conflict), `13.3.2-1` (2026-12-02, Esc no longer leaves kiosk mode).
+v13.3.2 without a single conflict), `13.3.2-1` (2026-12-02, Esc no longer leaves kiosk mode),
+`13.3.3` (2026-12-09, security release for CVE-2026-88965 and CVE-2026-111006; the stack
+cherry-picked onto v13.3.3 without a conflict).
 
 ## Sync procedure
 

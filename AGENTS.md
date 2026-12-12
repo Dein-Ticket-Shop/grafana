@@ -4,6 +4,8 @@
 
 This file provides guidance to AI agents when working with code in the Grafana repository.
 
+Read [FORK.md](FORK.md) before working on this fork. It describes the release base, patch order and regression tests.
+
 **Directory-scoped agent files exist for specialized areas — read them when working in those directories:**
 
 - `docs/AGENTS.md` — Documentation style guide (for work under `docs/`)

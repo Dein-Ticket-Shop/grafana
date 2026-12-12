@@ -80,6 +80,16 @@ public/css/*.min.css
 .cursor/
 .devcontainer/
 .agents/
+
+# Share the three upstream skills with Codex in this fork.
+!/.agents/
+/.agents/*
+!/.agents/skills/
+/.agents/skills/*
+!/.agents/skills/add-e2e-selectors
+!/.agents/skills/frontend-testing-strategy
+!/.agents/skills/panel-testing-strategy
+
 .claude/*
 
 # Claude skills everyone should have. Re-including a path under an ignored

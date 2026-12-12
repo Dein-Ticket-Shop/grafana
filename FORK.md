@@ -4,7 +4,7 @@ This is a fork of [grafana/grafana](https://github.com/grafana/grafana) maintain
 Dein-Ticket-Shop. We carry a small, deliberately minimal set of patches on top of an
 upstream **release tag** (not `main`). This file documents *why* the fork exists,
 *what* we've changed, and *how* to bring it up to date without the history exploding
-again. `CLAUDE.md` pulls in both this file and upstream's own `AGENTS.md`.
+again. The root `AGENTS.md` points here. `CLAUDE.md` imports both files.
 
 ## Remotes
 
@@ -254,10 +254,12 @@ git push origin feat/superkiosk-and-branding-<n>
 Enable `git rerere` (`git config rerere.enabled true`) even in a cherry-pick
 workflow — it still helps when the same conflict shows up sync after sync.
 
-**Note on `CLAUDE.md`**: upstream ships its own `CLAUDE.md` (just `@AGENTS.md`, a
-pointer to their `AGENTS.md`). Don't overwrite it — keep it as a two-line file with
-`@AGENTS.md` and `@FORK.md`, and put all fork-specific documentation in `FORK.md`
-(this file) instead. That keeps our docs out of the only file upstream also owns.
+### Agent instructions during a sync
+
+Keep the upstream guidance in `AGENTS.md` and preserve its short link to this file.
+Keep `CLAUDE.md` as two lines, `@AGENTS.md` and `@FORK.md`. The three directory
+links under `.agents/skills/` reuse the upstream skills in `.claude/skills/`.
+Check that each link still resolves to a `SKILL.md` after updating the release base.
 
 ## Testing
 

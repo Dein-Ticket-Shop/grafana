@@ -13,13 +13,13 @@ again. The root `AGENTS.md` points here. `CLAUDE.md` imports both files.
 
 ## Branch model
 
-- **`main`** tracks the latest stable upstream release **tag** (currently `v13.3.3`,
-  released 2026-12-08) — not `upstream/main`. It never carries any of our commits;
+- **`main`** tracks the latest stable upstream release **tag** (currently `v13.3.4`,
+  released 2026-12-22) — not `upstream/main`. It never carries any of our commits;
   always force-pull it to whatever the new latest release tag is.
 - **`feat/superkiosk-and-branding-<n>`** carries our patch set as a small, ordered
   stack of commits on top of `main`. The `<n>` increments each time the stack is
-  rebuilt on a new base (current: `feat/superkiosk-and-branding-6`, built on
-  `v13.3.3`).
+  rebuilt on a new base (current: `feat/superkiosk-and-branding-7`, built on
+  `v13.3.4`).
 
 ### Why a release tag, not `main`
 
@@ -212,7 +212,11 @@ on top of 13.1.1, built from a since-deleted overlay in the infrastructure repo)
 `13.3.0` (2026-10-31), `13.3.2` (2026-11-27, security release; the stack cherry-picked onto
 v13.3.2 without a single conflict), `13.3.2-1` (2026-12-02, Esc no longer leaves kiosk mode),
 `13.3.3` (2026-12-09, security release for CVE-2026-88965 and CVE-2026-111006; the stack
-cherry-picked onto v13.3.3 without a conflict).
+cherry-picked onto v13.3.3 without a conflict),
+`13.3.4` (2026-12-23, security release for CVE-2026-142621 (SQL Expressions) and six more;
+upstream moved the kiosk check in `DashboardScenePage.tsx` into `isKioskMode()` from
+`app/core/utils/url`, so the kiosk and footer patches conflicted there; resolved to the same
+final file as before, `hide={true}` without the now unused imports).
 
 ## Sync procedure
 
